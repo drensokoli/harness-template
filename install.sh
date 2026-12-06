@@ -105,9 +105,12 @@ CREDS
   date -u +%Y-%m-%dT%H:%M:%SZ > "$HARNESS_HOME/last-skill-update"
 }
 
-# Impeccable, Vercel's web-design-guidelines and Loopy, installed globally for Claude Code.
-# They update themselves weekly through the projects' session-start hook (npx skills update,
-# npx impeccable update).
+# Third-party skills and plugins, installed globally for Claude Code:
+#   design: Impeccable, Vercel's web-design-guidelines · loops: Loopy
+#   readable replies: caveman (terse voice), i-have-adhd (answer first, short lists),
+#   visual-explainer (HTML pages instead of walls of text), archify (diagrams),
+#   Understand-Anything (codebase knowledge graph, on demand)
+# They update weekly through the projects' session-start hook.
 install_third_party() {
   command -v npx >/dev/null 2>&1 || { say "skip    third-party skills: npx not found"; return; }
   run_quiet() { # name, command…
@@ -116,9 +119,34 @@ install_third_party() {
     if $t "$@" </dev/null >/tmp/harness-install-$name.log 2>&1; then say "skill   $name (third-party)"
     else say "WARN    $name did not install. Run it yourself: $* (log: /tmp/harness-install-$name.log)"; fi
   }
+  # design
   run_quiet web-design-guidelines npx -y skills add vercel-labs/agent-skills --skill web-design-guidelines -a claude-code -g -y
-  run_quiet loopy npx -y skills add Forward-Future/loopy --skill loopy -a claude-code -g -y
   run_quiet impeccable npx -y impeccable install --providers=claude --scope=global -y
+  # loops
+  run_quiet loopy npx -y skills add Forward-Future/loopy --skill loopy -a claude-code -g -y
+  # readable replies and visual explanations
+  run_quiet archify npx -y skills add tt-a1i/archify --skill archify -a claude-code -g -y --copy
+  if command -v claude >/dev/null 2>&1; then
+    plugin caveman JuliusBrussee/caveman caveman@caveman
+    plugin i-have-adhd ayghri/i-have-adhd i-have-adhd@i-have-adhd
+    plugin visual-explainer nicobailon/visual-explainer visual-explainer@visual-explainer-marketplace
+    plugin understand-anything Egonex-AI/Understand-Anything understand-anything
+  else
+    say "skip    Claude Code plugins (caveman, i-have-adhd, visual-explainer, understand-anything): the claude CLI is not on PATH"
+  fi
+}
+
+# A Claude Code plugin from a GitHub marketplace (user scope). label, owner/repo, plugin[@marketplace]
+plugin() {
+  local label="$1" repo="$2" name="$3"
+  local t=""; command -v timeout >/dev/null 2>&1 && t="timeout 300"; command -v gtimeout >/dev/null 2>&1 && t="gtimeout 300"
+  if $t claude plugin marketplace add "$repo" </dev/null >"/tmp/harness-install-$label.log" 2>&1 || grep -qi "already" "/tmp/harness-install-$label.log"; then
+    if $t claude plugin install "$name" </dev/null >>"/tmp/harness-install-$label.log" 2>&1 || grep -qi "already installed" "/tmp/harness-install-$label.log"; then
+      say "plugin  $label"
+      return
+    fi
+  fi
+  say "WARN    plugin $label did not install. In Claude Code run: /plugin marketplace add $repo  then  /plugin install $name (log: /tmp/harness-install-$label.log)"
 }
 
 remove_global() {

@@ -34,17 +34,16 @@ Run `.harness/bin/harness change new <id>` (lowercase-words-with-dashes, e.g. `g
 For anything visual and new (a new screen type, a redesign), show the owner the direction before they approve. Either render a quick HTML mock using tokens from `DESIGN.md`, or describe it against an existing screen ("like the bookings list, with a status column").
 
 ## 3. Approval
-Give a short summary: what will change, what won't, the risky part, how many tasks, and the mock if any. Ask for approval. When the owner approves, write `Approved: <YYYY-MM-DD>` in `proposal.md` and commit (`<id>: proposal`). Never approve on their behalf.
+Give a short summary in the reply shape (≤ 12 lines): what will change, what won't, the risky part, how many tasks, and the mock if any. If it needs more, make a visual-explainer page (`/visual-explainer:generate-visual-plan`) and give 3 lines plus its path. Ask for approval. When the owner approves, write `Approved: <YYYY-MM-DD>` in `proposal.md` and commit (`<id>: proposal`). Never approve on their behalf.
 
-## 4. Build
-Ask the owner which way they want it:
-- **Unattended (default for M and L):** they run `.harness/loop.sh change <id>` in a terminal. It runs one fresh session per task and stops when `REVIEW.md` is written.
-- **Here, supervised (fine for S):** run `.harness/bin/harness loop start change <id>`, then work the tasks exactly as `.harness/prompts/PROMPT_build.md` says (one task, gate, screenshots, receipt, commit, next). The Stop hook keeps you going until the change is done. `harness loop stop` when finished or when the owner wants to stop.
+## 4. Build (you start it; the owner never types a command)
+- **Size S:** build it here, supervised. Run `.harness/bin/harness loop start change <id>`, then work the tasks exactly as `.harness/prompts/PROMPT_build.md` says (one task, gate, screenshots, receipt, commit, next). The Stop hook keeps you going until the change is done. Run `harness loop stop` when finished or when the owner wants to stop.
+- **Size M and L:** run `.harness/bin/harness bg change <id>`. It starts the unattended loop in the background: one fresh session per task, stopping when `REVIEW.md` is written. Tell the owner in one line that it's running, roughly how long it will take (about 5–15 minutes per task), and that he can keep talking to you meanwhile. `harness bg status` shows progress; `harness bg stop` stops it after the current task.
 
 Either way the change ends with the gate task: `gate.sh full`, design-critic and code-critic PASS, then `REVIEW.md` with the screenshot board (`.harness/shots/change-<id>/index.html`).
 
 ## 5. Review with the owner
-When `REVIEW.md` exists: tell the owner at the top of your reply what changed, where the board is (open it for them if you can), and what to click through. They approve by saying so; then write `Approved: <date>` in `REVIEW.md`. If they want changes, add tasks to `tasks.md`, remove `REVIEW.md`, and build again.
+When `REVIEW.md` exists: tell the owner at the top of your reply, in at most 5 lines, what changed, where the board is (open it for them if you can), and what to click through. For a big change, add a visual recap (`/visual-explainer:diff-review` over the change's commits) and link it instead of explaining in text. They approve by saying so; then write `Approved: <date>` in `REVIEW.md`. If they want changes, add tasks to `tasks.md`, remove `REVIEW.md`, and build again.
 
 ## 6. Archive (after the owner approved the review)
 1. Merge every delta into `specs/`: add the ADDED requirements, replace the MODIFIED ones, delete the REMOVED ones. Keep the spec format. Update `specs/04-screens.md` and `docs/patterns/README.md` for new screens and patterns.

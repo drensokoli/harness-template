@@ -24,6 +24,7 @@ case "$FAKE_SCENARIO" in
     id="$(node .harness/bin/harness.mjs loop next launch | cut -d: -f1)"
     [ -n "$id" ] && node .harness/bin/harness.mjs launch done "$id" --note test >/dev/null && commit "launch: $id" ;;
   stall) : ;;
+  slow) sleep 30 ;;
   error) exit 1 ;;
   touch-pause) mkdir -p .loop; touch .loop/PAUSE; tick PLAN.md; commit "M0: task" ;;
 esac

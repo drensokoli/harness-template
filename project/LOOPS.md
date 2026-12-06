@@ -2,7 +2,7 @@
 
 Every loop is bounded. Each one has a trigger, its inputs, the actions, how progress is checked, when it stops, its guardrails, and who gets the result. This follows the loop format of Loop Library / Loopy, so `/loopy` can read, audit and extend these. Shared machinery:
 
-- `.harness/loop.sh <mode>`: unattended, one fresh `claude -p` run per item.
+- `.harness/loop.sh <mode>`: unattended, one fresh `claude -p` run per item. The agent starts it in the background itself with `.harness/bin/harness bg <mode>`, so the owner never types it.
 - `harness loop start <mode>`: supervised, the Stop hook keeps the session going.
 - `.harness/gate.sh fast|full`: the checks.
 - `.harness/bin/harness`: state, ratchet, screenshots, secrets.

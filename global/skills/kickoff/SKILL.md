@@ -54,22 +54,24 @@ Write every file with a `{{FILL}}` marker. `harness check-filled` lists them.
 Then run `.harness/bin/harness check-filled` until it passes, and `harness creds check` to know which keys will be needed.
 
 ## 4. Summary and approval (hard gate)
-Show one screen, plainly:
-- what the product is and does
-- the first build's scope and what's out
-- the milestones
-- the chosen design direction, with the board path
-- the services and the keys needed (from `harness creds check`)
-- the open questions with the defaults used
-- the rough size (number of milestones)
-Ask: "Approve this spec? Say 'approved', or what to change." Change what they say and ask again. On approval:
+Make the summary a visual-explainer page (`/visual-explainer:generate-visual-plan`), with the design board, the milestones as a timeline and the services as a list. In chat, give at most 8 lines:
+- what the product is
+- what's in and what's out
+- the number of milestones
+- the chosen direction
+- the keys he will need later
+- the page's path
+Ask: "Approve this spec? Say 'approved', or what to change." Change what he says and ask again. On approval:
 - write `Approved: <YYYY-MM-DD>` in `specs/00-overview.md`
 - `git add -A && git commit -m "kickoff: approved spec"` (git init first if needed)
-- never write the approval yourself without their word
+- never write the approval yourself without his word
 
-## 5. Hand-over
-Tell the owner, at the top:
-1. Put the missing keys in `~/.config/harness/credentials.env` (list them, with links). Not needed for the build, only for launch.
-2. Start the plan and the build in a terminal in the project folder: `.harness/loop.sh plan 1`, then `.harness/loop.sh build` (unattended, stops at `.loop/COMPLETE`; `touch .loop/PAUSE` pauses it).
-3. Or watch it here: `.harness/bin/harness loop start build`, then I work task by task.
-4. After the build: the `launch` skill, then `/change` for everything new, `.harness/loop.sh polish` now and then, and `.harness/loop.sh maintain` when the reminder says so.
+## 5. Start the build yourself
+Don't hand over commands. After the approval:
+1. Run `.harness/loop.sh plan 1` here (one run, a few minutes) and check that `PLAN.md` looks right.
+2. Start the build in the background: `.harness/bin/harness bg build`.
+3. Tell Dren in at most 4 lines:
+   - that it's running, and roughly how long (count the tasks; about 5–15 minutes each)
+   - that he can keep talking to you or close the session (the loop keeps going while the computer is awake)
+   - that saying "where are we?" any time gives the status
+   - which keys to put in `~/.config/harness/credentials.env` before launch, with links (only if some are missing)

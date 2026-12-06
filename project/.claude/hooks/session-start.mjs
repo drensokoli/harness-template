@@ -16,10 +16,10 @@ const r = spawnSync(process.execPath, [cli, "status"], { cwd: root, encoding: "u
 const status = (r.stdout ?? "").trim();
 if (status) {
   console.log(status);
-  console.log("Work rules: every feature or change goes through /change (spec delta → approval → loop → critics → review). Read CLAUDE.md, DESIGN.md and docs/patterns/README.md before touching UI.");
+  console.log("Work rules: Dren just talks; you pick the flow (router hook) and run it yourself. Features go through /change. Read CLAUDE.md, DESIGN.md and docs/patterns/README.md before touching UI. If a background loop finished, tell him its result first, in 2–3 lines.");
 }
 
-// Weekly background update of Impeccable, the Vercel guidelines skill and Loopy (installed by install.sh).
+// Weekly background update of the third-party skills and plugin marketplaces (installed by install.sh).
 if (process.env.HARNESS_UNATTENDED !== "1" && process.env.HARNESS_NO_SKILL_UPDATE !== "1") {
   const dir = join(process.env.HARNESS_HOME || join(homedir(), ".config", "harness"));
   const stamp = join(dir, "last-skill-update");
@@ -29,7 +29,7 @@ if (process.env.HARNESS_UNATTENDED !== "1" && process.env.HARNESS_NO_SKILL_UPDAT
     try {
       mkdirSync(dir, { recursive: true });
       writeFileSync(stamp, `${new Date().toISOString()}\n`);
-      const child = spawn("bash", ["-c", "npx -y skills update -g -y >/dev/null 2>&1; npx -y impeccable update --global -y >/dev/null 2>&1"], { detached: true, stdio: "ignore" });
+      const child = spawn("bash", ["-c", "npx -y skills update -g -y >/dev/null 2>&1; npx -y impeccable update --global -y >/dev/null 2>&1; command -v claude >/dev/null && claude plugin marketplace update >/dev/null 2>&1"], { detached: true, stdio: "ignore" });
       child.unref();
     } catch {}
   }

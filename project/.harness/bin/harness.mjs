@@ -5,10 +5,10 @@
 // Rules this file enforces for the agent:
 //   - secrets are read here, never printed, never passed on a command line
 //   - in unattended runs (HARNESS_UNATTENDED=1) nothing remote is changed
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import {
-  appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync,
+  appendFileSync, cpSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync,
   renameSync, rmSync, statSync, writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
@@ -770,6 +770,72 @@ function cmdChange(args) {
 const approved = (id) => /^Approved:\s*\S+/m.test(read(p("changes", id, "REVIEW.md")));
 
 // ---------------------------------------------------------------------------------------------
+// Background loops: start .harness/loop.sh detached, so Dren never has to open a terminal.
+
+const BG = () => p(".loop", "bg.json");
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+  } catch {
+    return false;
+  }
+  // an exited process nobody has reaped yet still answers kill(0): ask ps for its state
+  const stat = (spawnSync("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8" }).stdout ?? "").trim();
+  return stat !== "" && !stat.startsWith("Z");
+};
+
+function cmdBg(args) {
+  const [sub = "status"] = args;
+  const rec = readJson(BG(), null);
+  if (sub === "start") {
+    const loopArgs = args.slice(1).filter((a) => !a.startsWith("--"));
+    if (!loopArgs.length) die("usage: harness bg start <build|change <id>|launch|maintain|polish|plan> [max]");
+    if (rec && alive(rec.pid)) die(`A loop is already running in the background: ${rec.mode} (pid ${rec.pid}, since ${rec.started}). harness bg status | harness bg stop`, 1);
+    mkdirSync(p(".loop", "logs"), { recursive: true });
+    rmSync(p(".loop", "PAUSE"), { force: true });
+    const log = p(".loop", `bg-${loopArgs.join("-")}.log`);
+    const out = openSync(log, "a");
+    const child = spawn("bash", [p(".harness", "loop.sh"), ...loopArgs], { cwd: ROOT, detached: true, stdio: ["ignore", out, out], env: process.env });
+    child.unref();
+    const info = { pid: child.pid, mode: loopArgs.join(" "), started: new Date().toISOString().slice(0, 16).replace("T", " "), log: relative(ROOT, log) };
+    writeJson(BG(), info);
+    console.log(`Started in the background: ${info.mode} (pid ${info.pid}). Log: ${info.log}. Stop with: harness bg stop`);
+    return;
+  }
+  if (sub === "status") {
+    if (!rec) return console.log("No background loop has run here.");
+    const running = alive(rec.pid);
+    const tail = read(p(rec.log)).trim().split("\n").slice(-4).join("\n");
+    console.log(`${running ? "RUNNING" : "FINISHED"}: ${rec.mode} (pid ${rec.pid}, started ${rec.started})`);
+    const [m, cid] = rec.mode.split(" ");
+    if (running && !["plan"].includes(m)) {
+      const next = loopNext(m, /^[a-z0-9-]+$/.test(cid ?? "") && m === "change" ? cid : undefined);
+      if (next) console.log(`Working on: ${next}`);
+    }
+    if (tail) console.log(`Last lines of ${rec.log}:\n${tail}`);
+    if (!running) rmSync(BG(), { force: true });
+    return;
+  }
+  if (sub === "stop") {
+    if (!rec || !alive(rec.pid)) {
+      rmSync(BG(), { force: true });
+      return console.log("Nothing is running in the background.");
+    }
+    if (has(args, "--now")) {
+      try { process.kill(-rec.pid, "SIGTERM"); } catch { try { process.kill(rec.pid, "SIGTERM"); } catch {} }
+      rmSync(BG(), { force: true });
+      return console.log(`Stopped ${rec.mode} now (the current run was cut off; uncommitted work may be left in git status).`);
+    }
+    mkdirSync(p(".loop"), { recursive: true });
+    writeFileSync(p(".loop", "PAUSE"), `${new Date().toISOString()}\n`);
+    return console.log(`${rec.mode} stops after the current run (a few minutes). harness bg stop --now to cut it off.`);
+  }
+  // shorthand: harness bg build | harness bg change <id> | …
+  if (["plan", "build", "change", "launch", "maintain", "polish"].includes(sub)) return cmdBg(["start", ...args]);
+  die("usage: harness bg <build|change <id>|launch|maintain|polish|plan> | bg status | bg stop [--now]");
+}
+
+// ---------------------------------------------------------------------------------------------
 // Status (for the session-start hook) and maintenance reminder
 
 const STATE = () => p(".harness", "state.json");
@@ -803,6 +869,8 @@ function cmdStatus() {
   out.push(`Project: ${c.name ?? "(not named yet)"}${c.domain ? ` (${c.domain})` : ""}, preset ${c.preset ?? "-"}.`);
   const filled = spawnSync(process.execPath, [process.argv[1], "check-filled", "--quiet"], { cwd: ROOT, env: { ...process.env, HARNESS_ROOT: ROOT } });
   if (filled.status !== 0) out.push("The harness is NOT filled in yet ({{FILL}} markers left): run /kickoff before building anything.");
+  const bgRec = readJson(p(".loop", "bg.json"), null);
+  if (bgRec) out.push(alive(bgRec.pid) ? `Background loop RUNNING: ${bgRec.mode} since ${bgRec.started} (harness bg status).` : `Background loop FINISHED: ${bgRec.mode} — read its result with harness bg status and tell the owner.`);
   const active = read(p(".loop", "active")).trim();
   if (active) out.push(`Supervised loop ON: ${active}. Next: ${loopNext(...active.split(" ")) || "done"}`);
   if (existsSync(p(".loop", "COMPLETE"))) out.push("The first build is COMPLETE (.loop/COMPLETE). New work goes through /change.");
@@ -856,7 +924,13 @@ function cmdDoctor() {
   if (which("gh")) line(spawnSync("gh", ["auth", "status"], { encoding: "utf8" }).status === 0, "gh is signed in (gh auth login)");
   const have = allSecrets();
   for (const [n, how] of neededCreds()) line(Boolean(have[n]), `${n} in ${CREDENTIALS}${have[n] ? "" : ` — ${how}`}`);
-  line(existsSync(join(homedir(), ".claude", "skills", "impeccable")) || existsSync(p(".claude", "skills", "impeccable")), "Impeccable design skill (install.sh installs it)");
+  const skillThere = (n) => existsSync(join(homedir(), ".claude", "skills", n)) || existsSync(p(".claude", "skills", n));
+  for (const n of ["impeccable", "web-design-guidelines", "archify", "loopy"]) line(skillThere(n), `${n} skill (harness-template/install.sh global installs it)`);
+  if (which("claude")) {
+    const plugins = spawnSync("claude", ["plugin", "list"], { encoding: "utf8", timeout: 20000 }).stdout ?? "";
+    for (const n of ["caveman", "i-have-adhd", "visual-explainer", "understand-anything"])
+      console.log(`${plugins.includes(n) ? "ok     " : "missing"} ${n} plugin${plugins.includes(n) ? "" : " (optional; install.sh global installs it)"}`);
+  }
   console.log(bad ? `\n${bad} thing${bad > 1 ? "s" : ""} to fix.` : "\nEverything needed is here.");
   if (bad) process.exit(1);
 }
@@ -879,6 +953,7 @@ const HELP = `harness — the project's loop toolbox
   env plan | check [production] | set NAME (--from-credentials|--from-secret|--generate|--value-stdin) [--env production,preview] [--sensitive]
   change new <id> | list | archive <id>
   shots [--scope name] [--metrics] [--routes a,b]   screenshots + lab metrics (needs Playwright)
+  bg <build|change <id>|launch|maintain|polish> | bg status | bg stop [--now]   loops in the background
   maintenance due | done | polished
   doctor`;
 
@@ -897,6 +972,7 @@ const commands = {
   env: cmdEnv,
   change: cmdChange,
   maintenance: cmdMaintenance,
+  bg: cmdBg,
   doctor: cmdDoctor,
   shots: (args) => {
     const r = spawnSync(process.execPath, [join(dirname(process.argv[1]), "shots.mjs"), ...args], { cwd: ROOT, stdio: "inherit", env: { ...process.env, HARNESS_ROOT: ROOT } });

@@ -21,14 +21,28 @@ git clone https://github.com/drensokoli/harness-template ~/Projects/harness-temp
 - the `kickoff` and `learn` skills into `~/.claude/skills`
 - the owner rules into `~/.claude/CLAUDE.md` (between markers; the rest of the file is kept)
 - the credentials file `~/.config/harness/credentials.env` (mode 600; only the harness CLI reads it)
-- three third-party skills, globally: **Impeccable**, Vercel's **web-design-guidelines** and **Loopy**. They update themselves weekly (the projects' session-start hook runs `npx skills update` and `npx impeccable update` in the background).
+- third-party tools, globally. They update weekly: the projects' session-start hook runs `npx skills update`, `npx impeccable update` and `claude plugin marketplace update` in the background.
+  - design: **Impeccable**, Vercel's **web-design-guidelines**
+  - loops: **Loopy**
+  - readable replies: **caveman** (terse voice; `/caveman off` to stop), **i-have-adhd** (answer first, short lists)
+  - visual explanations: **visual-explainer** (HTML pages), **archify** (diagrams), **Understand-Anything** (codebase knowledge graph)
+  The plugins need the `claude` CLI on PATH; otherwise the installer prints the `/plugin` commands to run once inside Claude Code.
 
-## Use
-| You want to… | Do this |
+## Use: just talk
+You don't need to remember any command below. In a harness project, a router hook reminds Claude of the flows with every message. You say what you want ("add group bookings", "where are we?", "this page looks cheap", "put it online"). Claude picks the flow, says which one in its first line, and runs it, including starting long loops in the background (`harness bg …`). The table is for reference.
+
+Replies follow one shape (owner rules + caveman + i-have-adhd):
+- the answer first
+- your to-dos numbered, at most 5
+- one next step
+- about 12 lines at most
+Anything bigger becomes a visual page: visual-explainer for plans, comparisons, reviews and recaps; archify for architecture and flows; Understand-Anything for a whole codebase, on request. Say "explain properly" when you want the long version.
+
+| You want… | What happens |
 | --- | --- |
 | Start a new product | In Claude Code, in an empty folder: `/kickoff`. It installs the harness, runs grill-me rounds, renders 2–3 design directions for you to pick from, writes the specs, and stops for your approval. |
 | Put an existing repo under the harness | `/kickoff` in that repo (adopt mode). It writes specs from the code, extracts `DESIGN.md` and the pattern catalogue from the real UI, and sets the ratchet baselines at today's numbers. |
-| Build the first version | `.harness/loop.sh plan 1`, then `.harness/loop.sh build` (unattended, one fresh session per task; `touch .loop/PAUSE` pauses it). Or supervised: `.harness/bin/harness loop start build` inside Claude Code. |
+| Build the first version | After your approval, `/kickoff` plans and starts the build in the background itself (`harness bg build`; one fresh session per task). "Where are we?" gives the status; "stop" pauses it. |
 | Add a feature or change something | `/change` in Claude Code. Short interview → `changes/<id>/` (proposal, delta specs, design, tasks) → your approval → `.harness/loop.sh change <id>` → critics → a screenshot board for you → approve → archive into `specs/`. |
 | Go live | The `launch` skill, or `.harness/loop.sh launch`. Repository, Vercel, database, domain, DNS, storage, email, captcha, monitoring, firewall, backups, SEO, go-live check. It does the work itself through API keys; money, deletes and live data wait for your yes. |
 | A design quality sweep | `.harness/loop.sh polish`. The design critic sweeps every screen, then the loop makes small fixes, and you get before and after boards. |
@@ -66,7 +80,7 @@ ops/launch/          the launch checklist and its state
 - **Guard hook**: the unattended loops change nothing outside your computer, nothing reads the credential files, and money or deletes always wait for you.
 
 ## The harness CLI (`.harness/bin/harness help`)
-`status`, `check-filled`, `loop next|done|count|start|stop`, `launch …`, `ratchet check|show|loosen`, `count <tool>`, `creds check`, `run --creds`, `api <service> …`, `secret gen|sha256`, `env plan|check|set`, `change new|list|archive`, `shots`, `maintenance due|done`, `doctor`.
+`status`, `bg <mode>|status|stop`, `check-filled`, `loop next|done|count|start|stop`, `launch …`, `ratchet check|show|loosen`, `count <tool>`, `creds check`, `run --creds`, `api <service> …`, `secret gen|sha256`, `env plan|check|set`, `change new|list|archive`, `shots`, `maintenance due|done`, `doctor`.
 
 ## Develop the template
 - `bash tests/run.sh` runs every test: the loop against a fake Claude, the hooks, the CLI, the installer, the presets.

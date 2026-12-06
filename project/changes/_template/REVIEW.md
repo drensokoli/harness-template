@@ -7,6 +7,7 @@ Approved:
 
 ## Look at it
 - Screenshot board: `.harness/shots/change-<id>/index.html` (open it in a browser)
+- Visual recap (big changes): <path of the visual-explainer diff-review page, or "not needed">
 - To try it yourself: <the exact page and steps>
 
 ## Checks

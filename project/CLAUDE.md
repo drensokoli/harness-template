@@ -3,7 +3,9 @@
 {{FILL: one sentence: what the product is, for whom, where}}. Product truth lives in `specs/` (current behaviour) and `PRODUCT.md` (audience, voice). The look lives in `DESIGN.md` and `docs/patterns/`. This file is the operational guide: keep it under ~100 lines, true and short.
 
 ## How work happens here (read first)
-- **The first build** runs from `PLAN.md` through `.harness/loop.sh build` (`LOOPS.md` explains every loop).
+- **Dren just talks; you pick the flow and run it.** He doesn't remember commands, so never ask him to type one. The router hook (`.claude/hooks/route.mjs`) lists the flows with every message: question → short answer or a diagram; small fix → quick fix path; feature → `/change`; "continue" → `harness status` and the next step; go live → the launch skill; "looks bad" → design critic or polish; maintenance → maintain; "remember this" → `/learn`. Say which flow you picked in your first line.
+- **Long loops run in the background:** `.harness/bin/harness bg build | change <id> | launch | maintain | polish` starts `.harness/loop.sh` detached; `harness bg status` shows progress; `harness bg stop` stops it after the current run. Start them yourself when the flow calls for it, and tell Dren in one line.
+- **The first build** runs from `PLAN.md` (`LOOPS.md` explains every loop).
 - **Everything after it (features, changes, redesigns) goes through `/change`:**
   1. Short interview.
   2. `changes/<id>/` with a proposal, delta specs, design and tasks.

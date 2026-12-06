@@ -25,7 +25,7 @@ The checklist is `ops/launch/steps.json` (filtered by `ops/project.json` → `se
 4. Run the step's "done when" check. Never mark a step done because a command "should have" worked.
 5. Mark it, commit `ops/launch/state.json` (`launch: <id> done`), next step.
 
-To keep going on your own in this session: `.harness/bin/harness loop start launch`. Unattended instead: the owner runs `.harness/loop.sh launch`.
+To keep going on your own in this session: `.harness/bin/harness loop start launch`. For a long stretch with nothing the owner must do, run it in the background instead: `.harness/bin/harness bg launch`, and tell him in one line.
 
 ## Rules
 - **Do it yourself** when you can (settings, deploys, DNS, variables). Hand over only what needs the owner: money, a click in their inbox or browser, accepting terms, a password, a decision.

@@ -70,7 +70,7 @@ node "$PROJ/.harness/bin/harness.mjs" loop stop >/dev/null
 # Session start
 out="$(cd "$PROJ" && echo '{}' | CLAUDE_PROJECT_DIR="$PROJ" node .claude/hooks/session-start.mjs)"
 contains "session start prints the status" "$out" "Project: Testapp"
-contains "session start states the work rules" "$out" "goes through /change"
+contains "session start states the work rules" "$out" "you pick the flow"
 out="$(cd "$TMP_ROOT" && echo '{}' | CLAUDE_PROJECT_DIR="$TMP_ROOT" node "$PROJ/.claude/hooks/session-start.mjs")"
 allowed "session start silent outside a harness project" "$out"
 
