@@ -1,0 +1,26 @@
+{
+  "preset": "dren-stack",
+  "packageManager": "pnpm",
+  "services": ["vercel", "supabase", "cloudflare-dns", "r2", "resend", "email-routing", "sentry"],
+  "gate": {
+    "fast": ["pnpm -s typecheck", "pnpm -s lint", "pnpm -s test:unit"],
+    "full": ["pnpm -s test:integration", "pnpm -s build", "pnpm -s test:e2e"],
+    "advisory": ["pnpm -s audit --prod --audit-level high"]
+  },
+  "ratchet": [
+    { "name": "lint_problems", "better": "lower", "fast": true, "cmd": "pnpm -s exec eslint . -f json 2>/dev/null | .harness/bin/harness count eslint" },
+    { "name": "unused_code", "better": "lower", "cmd": "pnpm -s exec knip --reporter json 2>/dev/null | .harness/bin/harness count knip" },
+    { "name": "boundary_violations", "better": "lower", "cmd": "pnpm -s exec depcruise apps packages --config .dependency-cruiser.cjs --output-type json 2>/dev/null | .harness/bin/harness count depcruise" },
+    { "name": "duplication_pct", "better": "lower", "tolerance": 0.1, "cmd": "pnpm -s exec jscpd apps packages --silent --reporters json --output .harness/jscpd >/dev/null 2>&1; .harness/bin/harness count jscpd .harness/jscpd/jscpd-report.json" },
+    { "name": "design_antipatterns", "better": "lower", "cmd": "npx -y impeccable detect --json apps packages 2>/dev/null | .harness/bin/harness count impeccable" },
+    { "name": "max_js_kb", "better": "lower", "tolerance": 5, "cmd": ".harness/bin/harness count perf-js" }
+  ],
+  "screens": {
+    "baseUrl": "http://localhost:3100",
+    "start": "PORT=3100 pnpm --filter web start",
+    "localeUrl": "/{locale}{path}",
+    "locales": ["sq", "de"],
+    "budgets": { "lcpMs": 2500, "cls": 0.1, "jsKb": 250 }
+  },
+  "devDependencies": ["@playwright/test", "@axe-core/playwright", "knip", "dependency-cruiser", "jscpd"]
+}

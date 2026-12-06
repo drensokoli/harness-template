@@ -1,0 +1,27 @@
+{
+  "name": "{{FILL: product name}}",
+  "slug": "{{FILL: lowercase letters and digits, used for buckets, projects, secrets file}}",
+  "domain": "{{FILL: production domain, or <slug>.vercel.app until one is bought}}",
+  "preset": "{{FILL: dren-stack | next-lite | custom}}",
+  "packageManager": "pnpm",
+  "live": false,
+  "services": [],
+  "vercelScope": "",
+  "maintenanceDays": 30,
+  "gate": {
+    "fast": ["{{FILL: typecheck command}}", "{{FILL: lint command}}", "{{FILL: unit test command}}"],
+    "full": ["{{FILL: integration tests}}", "{{FILL: build}}", "{{FILL: end-to-end tests (with axe)}}"],
+    "advisory": []
+  },
+  "ratchet": [],
+  "screens": {
+    "baseUrl": "http://localhost:3000",
+    "start": "",
+    "localeUrl": "",
+    "locales": [],
+    "viewports": [[390, 844], [1440, 900]],
+    "themes": ["light", "dark"],
+    "budgets": { "lcpMs": 2500, "cls": 0.1, "jsKb": 250 },
+    "routes": [{ "name": "design-system", "path": "/design-system" }]
+  }
+}

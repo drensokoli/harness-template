@@ -1,0 +1,86 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Bash(.harness/bin/harness:*)",
+      "Bash(.harness/gate.sh:*)",
+      "Bash(.harness/loop.sh:*)",
+      "Bash(pnpm:*)",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(corepack:*)",
+      "Bash(git:*)",
+      "Bash(gh:*)",
+      "Bash(vercel:*)",
+      "Bash(supabase:*)",
+      "Bash(docker compose:*)",
+      "Bash(docker ps:*)",
+      "Bash(dig:*)",
+      "Bash(curl:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)",
+      "Bash(mv:*)",
+      "Bash(grep:*)",
+      "Bash(find:*)",
+      "Bash(sed:*)",
+      "Bash(jq:*)",
+      "WebSearch",
+      "WebFetch"
+    ],
+    "ask": [
+      "Bash(vercel domains buy:*)",
+      "Bash(vercel domains renew:*)",
+      "Bash(vercel domains transfer-in:*)",
+      "Bash(vercel buy:*)",
+      "Bash(vercel project rm:*)",
+      "Bash(vercel project remove:*)",
+      "Bash(vercel remove:*)",
+      "Bash(vercel domains rm:*)",
+      "Bash(gh repo delete:*)",
+      "Bash(supabase projects delete:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(.harness/bin/harness ratchet loosen:*)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./.claude/hooks/**)",
+      "Edit(./.harness/loop.sh)",
+      "Edit(./.harness/gate.sh)",
+      "Edit(./.harness/ratchet.json)"
+    ],
+    "deny": [
+      "Read(~/.config/harness/**)",
+      "Edit(~/.config/harness/**)",
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.production)",
+      "Read(./.env.production.local)",
+      "Read(~/.ssh/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.mjs", "timeout": 20 }]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.mjs", "timeout": 10 }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-continue.mjs", "timeout": 30 }]
+      }
+    ]
+  }
+}

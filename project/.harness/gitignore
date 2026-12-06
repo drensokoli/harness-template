@@ -1,0 +1,8 @@
+# harness (appended by install.sh)
+.loop/logs/
+.loop/active
+.loop/stop-state
+.loop/PAUSE
+.harness/shots/
+.harness/gate.log
+.harness/state.json

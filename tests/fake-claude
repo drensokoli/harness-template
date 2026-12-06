@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# A stand-in for `claude -p` in tests. Reads the prompt on stdin and acts per $FAKE_SCENARIO.
+prompt="$(cat)"
+echo "unattended=${HARNESS_UNATTENDED:-} mode=${HARNESS_LOOP_MODE:-} args=$*" >> "$FAKE_LOG"
+if printf '%s' "$prompt" | grep -q '@@'; then echo "UNRENDERED PROMPT" >> "$FAKE_LOG"; fi
+tick() { # file: tick the first unchecked item; return 1 if none
+  local f="$1" n
+  n="$(grep -n -m1 -E '^\s*- \[ \] ' "$f" | cut -d: -f1)"
+  [ -n "$n" ] || return 1
+  sed -i.bak "${n}s/- \[ \] /- [x] /" "$f" && rm -f "$f.bak"
+}
+commit() { git add -A >/dev/null 2>&1; git commit -qm "$1" >/dev/null 2>&1; }
+case "$FAKE_SCENARIO" in
+  build)
+    if tick PLAN.md; then commit "M0: task"; else echo "built" > .loop/COMPLETE; commit "M0: complete"; fi ;;
+  change)
+    t="$(printf '%s' "$prompt" | grep -o 'changes/[a-z0-9-]*/tasks.md' | head -1)"
+    if tick "$t"; then commit "change: task"; else cp changes/_template/REVIEW.md "$(dirname "$t")/REVIEW.md"; commit "change: review"; fi ;;
+  maintain)
+    if [ ! -f .loop/maintain.md ]; then printf -- '- [ ] update deps\n- [ ] final gate\n' > .loop/maintain.md; commit "maintain: checklist"
+    elif tick .loop/maintain.md; then commit "maintain: item"
+    else echo "summary" > .loop/maintain.done; commit "maintain: done"; fi ;;
+  launch)
+    id="$(node .harness/bin/harness.mjs loop next launch | cut -d: -f1)"
+    [ -n "$id" ] && node .harness/bin/harness.mjs launch done "$id" --note test >/dev/null && commit "launch: $id" ;;
+  stall) : ;;
+  error) exit 1 ;;
+  touch-pause) mkdir -p .loop; touch .loop/PAUSE; tick PLAN.md; commit "M0: task" ;;
+esac
+exit 0

@@ -1,0 +1,25 @@
+{
+  "preset": "next-lite",
+  "packageManager": "pnpm",
+  "services": ["vercel", "neon", "sentry"],
+  "gate": {
+    "fast": ["pnpm -s typecheck", "pnpm -s lint", "pnpm -s test"],
+    "full": ["pnpm -s build", "pnpm -s test:e2e"],
+    "advisory": ["pnpm -s audit --prod --audit-level high"]
+  },
+  "ratchet": [
+    { "name": "lint_problems", "better": "lower", "fast": true, "cmd": "pnpm -s exec eslint . -f json 2>/dev/null | .harness/bin/harness count eslint" },
+    { "name": "unused_code", "better": "lower", "cmd": "pnpm -s exec knip --reporter json 2>/dev/null | .harness/bin/harness count knip" },
+    { "name": "boundary_violations", "better": "lower", "cmd": "pnpm -s exec depcruise src --config .dependency-cruiser.cjs --output-type json 2>/dev/null | .harness/bin/harness count depcruise" },
+    { "name": "design_antipatterns", "better": "lower", "cmd": "npx -y impeccable detect --json src 2>/dev/null | .harness/bin/harness count impeccable" },
+    { "name": "max_js_kb", "better": "lower", "tolerance": 5, "cmd": ".harness/bin/harness count perf-js" }
+  ],
+  "screens": {
+    "baseUrl": "http://localhost:3100",
+    "start": "PORT=3100 pnpm start",
+    "localeUrl": "",
+    "locales": [],
+    "budgets": { "lcpMs": 2500, "cls": 0.1, "jsKb": 200 }
+  },
+  "devDependencies": ["@playwright/test", "@axe-core/playwright", "knip", "dependency-cruiser", "vitest"]
+}
