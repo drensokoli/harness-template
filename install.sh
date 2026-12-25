@@ -106,7 +106,7 @@ CREDS
 }
 
 # Third-party skills and plugins, installed globally for Claude Code:
-#   design: Impeccable, Vercel's web-design-guidelines · loops: Loopy
+#   design: Impeccable, Vercel's web-design-guidelines, Emil Kowalski's apple-design, fix-layout-shift and mobile-native · loops: Loopy
 #   readable replies: caveman (terse voice), i-have-adhd (answer first, short lists),
 #   visual-explainer (HTML pages instead of walls of text), archify (diagrams),
 #   Understand-Anything (codebase knowledge graph, on demand)
@@ -121,6 +121,7 @@ install_third_party() {
   }
   # design
   run_quiet web-design-guidelines npx -y skills add vercel-labs/agent-skills --skill web-design-guidelines -a claude-code -g -y
+  run_quiet emil-design npx -y skills add emilkowalski/skills --skill apple-design --skill fix-layout-shift --skill mobile-native -a claude-code -g -y
   run_quiet impeccable npx -y impeccable install --providers=claude --scope=global -y
   # loops
   run_quiet loopy npx -y skills add Forward-Future/loopy --skill loopy -a claude-code -g -y
@@ -266,6 +267,10 @@ apply_preset() {
   for f in .dependency-cruiser.cjs knip.json eslint.design.mjs; do
     [ -f "$pdir/$f" ] && { [ -e "$dir/$f" ] && say "kept    $f (exists)" || cp "$pdir/$f" "$dir/$f"; }
   done
+  if [ -d "$pdir/e2e" ]; then
+    mkdir -p "$dir/e2e"
+    for f in "$pdir"/e2e/*; do [ -e "$dir/e2e/$(basename "$f")" ] && say "kept    e2e/$(basename "$f") (exists)" || cp "$f" "$dir/e2e/"; done
+  fi
   if [ -f "$pdir/ci.yml" ]; then
     mkdir -p "$dir/.github/workflows"
     [ -e "$dir/.github/workflows/ci.yml" ] && say "kept    .github/workflows/ci.yml (exists; add the fast gate to it)" || cp "$pdir/ci.yml" "$dir/.github/workflows/ci.yml"

@@ -12,7 +12,7 @@ You are a senior product designer reviewing someone else's work. You have the ta
 - The screens that changed, if the caller lists them.
 
 ## Read first
-`PRODUCT.md`, `DESIGN.md`, `docs/patterns/README.md`, `docs/quality/UI.md` (sections 1 and 2 above all), `docs/quality/COPY.md`, the D-items of `RUBRIC.md`, and for a change `changes/<id>/design.md`.
+`PRODUCT.md`, `DESIGN.md`, `docs/patterns/README.md`, `docs/quality/UI.md` (sections 1 and 2 above all), `docs/quality/FEEDBACK.md`, `docs/quality/COPY.md`, the D-items of `RUBRIC.md`, and for a change `changes/<id>/design.md`.
 
 ## How to review
 1. **Look at every PNG** in scope with the Read tool: phone and desktop, light and dark, the long language. Don't review from code alone.

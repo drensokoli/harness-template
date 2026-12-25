@@ -5,7 +5,7 @@ echo "install.sh"
 P="$TMP_ROOT/new1"
 out="$("$TEMPLATE/install.sh" new "$P" --preset dren-stack --no-third-party 2>&1)"; rc=$?
 equals "new exits 0" "$rc" "0"
-for f in CLAUDE.md DESIGN.md PRODUCT.md RUBRIC.md LOOPS.md PLAN.md specs/00-overview.md ops/project.json .harness/loop.sh .harness/gate.sh .harness/bin/harness .claude/settings.json .claude/agents/design-critic.md .claude/skills/change/SKILL.md .claude/rules/ui-code.md .dependency-cruiser.cjs eslint.design.mjs .github/workflows/ci.yml; do
+for f in CLAUDE.md DESIGN.md PRODUCT.md RUBRIC.md LOOPS.md PLAN.md specs/00-overview.md ops/project.json .harness/loop.sh .harness/gate.sh .harness/bin/harness .claude/settings.json .claude/agents/design-critic.md .claude/skills/change/SKILL.md .claude/rules/ui-code.md .dependency-cruiser.cjs eslint.design.mjs e2e/feedback.ts docs/quality/FEEDBACK.md .github/workflows/ci.yml; do
   check "new: $f exists" test -e "$P/$f"
 done
 check "new: loop.sh executable" test -x "$P/.harness/loop.sh"

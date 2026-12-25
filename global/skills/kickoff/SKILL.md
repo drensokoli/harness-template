@@ -38,7 +38,7 @@ Follow `references/design-direction.md`. In short:
 Write every file with a `{{FILL}}` marker. `harness check-filled` lists them.
 - `PRODUCT.md`, `DESIGN.md` (from steps 1–2).
 - `specs/00-overview.md … 05-quality.md`, plus one file per feature area from `10-…`. Use the format in `specs/README.md`: purpose, non-goals, requirements with GIVEN/WHEN/THEN scenarios, settings with defaults, open points linked to `QUESTIONS.md`. Leave `Approved:` empty in `00-overview.md`.
-- `specs/04-screens.md`: every screen with its pattern and states. `docs/patterns/README.md`: the pattern rows.
+- `specs/04-screens.md`: every screen with its pattern and states, and the Waits table. `docs/patterns/README.md`: the pattern rows.
 - `RUBRIC.md`: add the project-specific D and C items (or delete the `{{FILL}}` line if none).
 - `CLAUDE.md`: the stack, commands and conventions sections. Start from the preset's `CLAUDE.stack.md` (already merged by install.sh if a preset was given) and adapt it to this product.
 - `ops/project.json`:

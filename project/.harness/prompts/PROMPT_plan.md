@@ -18,9 +18,10 @@ You are planning the build of the product in `CLAUDE.md` and `specs/`. A separat
 - **M0 is the foundation, and it includes the quality machinery** before any feature:
   - The repo, the stack, the commands in `CLAUDE.md` working, and CI running the fast gate.
   - Design tokens from `DESIGN.md` in three layers (primitive → semantic → component), with lint rules that refuse raw colours, sizes and font names in components.
-  - The base components (button, input, field with label and error, select, dialog, toast, skeleton, empty state, error state, page header, list/table) in every state, on a `/design-system` page.
+  - The base components (button, input, field with label and error, select, dialog, toast, skeleton, empty state, error state, page header, list/table) in every state, on a `/design-system` page. The button has a `pending` prop, and there is one upload component and one top loading bar (`docs/quality/FEEDBACK.md`; the ready-made parts are in `.claude/rules/ui-code.md`).
   - `ops/project.json` → `screens.routes` lists `/design-system` and every screen as it gets built.
   - Boundaries (dependency-cruiser), unused code (knip) and accessibility (axe in end-to-end tests) wired into the gate and the ratchet.
+- **Every task that adds an action, a page load or an upload** names its feedback test (`expectBusy`, `expectRecovers`, `expectUploadProgress`) under "verify", from `specs/04-screens.md` → Waits.
 - Order inside a milestone so each task builds on finished ones: foundations before features, data before UI, the pattern before its first use.
 - **Each milestone ends with** `- [ ] M<n>.gate Milestone gate — verify: .harness/gate.sh full + design-critic + code-critic all PASS`.
 - Keep `[x]` tasks as they are (collapse finished milestones into one summary line). Keep `[!]` tasks with their reason.

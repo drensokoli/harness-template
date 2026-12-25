@@ -21,3 +21,12 @@ How the template changed and why. Every upgrade has a cue (what went wrong or wh
   - longer explanations become visual pages
   - install caveman, i-have-adhd, visual-explainer, archify and Understand-Anything
   **Evidence:** the owner's request after v1.
+
+## 2026-12-25 — nothing waits in silence
+- **Cue:** photos uploaded with no sign of it, and slow actions looked like bugs. The rule existed ("a waiting click shows progress"), but only a critic checked it, and the critics were switched off to save time. **Evidence:** Zanora: five of the six photo uploads in the phone app passed an empty progress callback, the shared button had no busy state, and none of the 114 web pages had a `loading.tsx`. **Upgrade:**
+  - `docs/quality/FEEDBACK.md`, taken from Nielsen Norman Group, Apple and Vercel instead of written from scratch
+  - lint rules in the fast gate (raw buttons, uploads outside the shared module, empty progress callbacks), so they hold even when the full gate is skipped
+  - `e2e/feedback.ts`: holds back or breaks the request and looks at the screen
+  - a Waits table in `specs/04-screens.md`: one row and one test per thing a person waits for
+  - named ready-made parts (shadcn, TanStack Query, Uppy, Sonner, BProgress) in the UI rule
+- **Cue:** the owner chose Emil Kowalski's `apple-design` skill for the design. **Upgrade:** installed with `fix-layout-shift` and `mobile-native`, the default for feel, with a clear order when it disagrees with `DESIGN.md`.

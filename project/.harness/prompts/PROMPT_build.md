@@ -7,7 +7,7 @@ You are building the product described in `CLAUDE.md` and `specs/`. Every run st
 0b. In change mode (`@@MODE@@` = change): read `changes/@@ID@@/proposal.md`, `changes/@@ID@@/design.md` and the delta specs in `changes/@@ID@@/specs/`. For this change they win over `specs/`.
 0c. Pick the **first unchecked `- [ ]` task** whose dependencies are done (skip `[!]`). That is your only task this run. If it is a gate task (`… gate`), go to section 4.
 0d. Read only the spec sections the task cites, and study the related code with parallel subagents before changing anything. **Search before writing:** don't assume something is missing, and reuse existing helpers, components and patterns (`docs/patterns/README.md`) before making new ones.
-0e. UI task: read `DESIGN.md`, `docs/quality/UI.md`, `docs/quality/COPY.md` and the pattern files you will use. If `.harness/shots/latest/` exists, look at the current screens first.
+0e. UI task: read `DESIGN.md`, `docs/quality/UI.md`, `docs/quality/FEEDBACK.md`, `docs/quality/COPY.md` and the pattern files you will use. If `.harness/shots/latest/` exists, look at the current screens first.
 
 ## 1. Implement
 - Implement the task completely: no placeholders, no stubs, no "TODO later". If it is too big for one run, finish a coherent first part properly, and add the rest as new tasks right below it.
@@ -19,7 +19,7 @@ You are building the product described in `CLAUDE.md` and `specs/`. Every run st
 - Keep the app runnable at the end of every run.
 
 ## 2. Validate (nothing is done until this passes)
-- Write or update tests for the behaviour you added: unit for pure logic, integration for data and API rules, end-to-end for user flows you touched (`CLAUDE.md` says which commands).
+- Write or update tests for the behaviour you added: unit for pure logic, integration for data and API rules, end-to-end for user flows you touched (`CLAUDE.md` says which commands). Anything a person waits for gets its `e2e/feedback.ts` test in the same commit.
 - Run `.harness/gate.sh fast > /dev/null 2>&1; tail -25 .harness/gate.log` and fix until the last line is `GATE OK (fast)`. Never read the result through a pipe of the gate itself.
 - **UI task:** run `.harness/bin/harness shots --scope task --routes <screens you touched>` and **Read every PNG** (phone and desktop, light and dark, the long language). Check them against the look checklist in `docs/quality/UI.md` and fix what fails before committing. Code that compiles is not a screen that works.
 - Never delete, skip or weaken a test to get green. No `@ts-ignore`, `eslint-disable` or `any` to hide errors. Never loosen a ratchet (only the owner can).

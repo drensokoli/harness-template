@@ -5,6 +5,8 @@ The model's default is the statistical centre of "modern web UI". Every choice b
 ## 1. Ground it in the subject
 Before any colour: what is the product's world made of? Materials, places, objects, the way its users already talk and work. A barber booking app in Prishtina, a second-hand clothes market and a news comparison tool live in different worlds. The distinctive choices come from there, plus the references the owner named, translated into specific decisions ("Airbnb: photo-led cards with the price in the photo's corner", not "Airbnb-like").
 
+How the product **behaves** is not one of the choices: every direction follows the `apple-design` skill for response, motion and simplicity (`docs/quality/UI.md` says where it stops). The directions differ in palette, type and layout. Following Apple's behaviour does not mean copying Apple's look.
+
 ## 2. Draft 2–3 directions that differ on purpose
 For each:
 - **Name** (two words that capture it).

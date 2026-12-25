@@ -22,7 +22,7 @@ git clone https://github.com/drensokoli/harness-template ~/Projects/harness-temp
 - the owner rules into `~/.claude/CLAUDE.md` (between markers; the rest of the file is kept)
 - the credentials file `~/.config/harness/credentials.env` (mode 600; only the harness CLI reads it)
 - third-party tools, globally. They update weekly: the projects' session-start hook runs `npx skills update`, `npx impeccable update` and `claude plugin marketplace update` in the background.
-  - design: **Impeccable**, Vercel's **web-design-guidelines**
+  - design: **Impeccable**, Vercel's **web-design-guidelines**, Emil Kowalski's **apple-design** (the default feel), **fix-layout-shift** and **mobile-native**
   - loops: **Loopy**
   - readable replies: **caveman** (terse voice; `/caveman off` to stop), **i-have-adhd** (answer first, short lists)
   - visual explanations: **visual-explainer** (HTML pages), **archify** (diagrams), **Understand-Anything** (codebase knowledge graph)
@@ -62,7 +62,7 @@ LIVING_MEMORY.md     receipts per run, "Do NOT repeat" rules, harness ideas
 QUESTIONS.md  HUMAN_TODO.md
 specs/               current behaviour (numbered, requirements with GIVEN/WHEN/THEN), DECISIONS.md
 changes/             one folder per change; archive/ is the history
-docs/quality/        UI, COPY, ENGINEERING, RELIABILITY rules (each says how it is checked)
+docs/quality/        UI, FEEDBACK, COPY, ENGINEERING, RELIABILITY rules (each says how it is checked)
 docs/patterns/       the pattern catalogue screens are built from
 docs/LESSONS.md      what broke before and is now prevented
 ops/project.json     services, gate commands, ratchet metrics, screens + budgets, live flag
@@ -73,7 +73,7 @@ ops/launch/          the launch checklist and its state
 ```
 
 ## The quality machinery, in one place
-- **Gate** (`.harness/gate.sh fast|full`): typecheck, lint (including design lint rules that refuse raw colours, arbitrary values, `window.confirm` and `transition: all`), tests, build, end-to-end tests with axe, screenshots of every screen, lab budgets (LCP, CLS, JS), ratchets.
+- **Gate** (`.harness/gate.sh fast|full`): typecheck, lint (including design lint rules that refuse raw colours, arbitrary values, `window.confirm`, `transition: all`, raw buttons and thrown-away upload progress), tests, build, end-to-end tests with axe, screenshots of every screen, lab budgets (LCP, CLS, JS), ratchets.
 - **Ratchet** (`.harness/ratchet.json`): lint problems, unused code, boundary violations, duplication, design anti-patterns (Impeccable's detector), JS size. These numbers only go down. Loosening one needs a reason in `specs/DECISIONS.md`.
 - **Critics**: fresh-context subagents at every milestone and change gate. The design critic reads the screenshots against `DESIGN.md`, the patterns and the UI rules. The code critic reads the diff against the specs, boundaries and reliability rules. Pass/fail per rubric item, with evidence.
 - **Screenshots** (`harness shots`): every screen at 390 px and 1440 px, light and dark, plus the longest language, with an HTML board for you.

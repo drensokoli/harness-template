@@ -8,6 +8,7 @@ Every item is pass or fail, never a score out of 10. **Tier 1** is deterministic
 - T3. Every screen in `screens.routes` loads (no HTTP error) at every viewport, theme and language (`harness shots`).
 - T4. Lab budgets per screen hold: LCP ≤ 2500 ms, CLS ≤ 0.1, JS ≤ the `jsKb` budget (`screens.budgets`).
 - T5. No ratchet got worse: lint problems, unused code (knip), boundary violations (dependency-cruiser), duplication, accessibility violations, design anti-patterns, JS size.
+- T6. Nothing waits in silence: every row in `specs/04-screens.md` → Waits has its `e2e/feedback.ts` test, and it passes (`docs/quality/FEEDBACK.md`).
 
 ## Tier 2a: design (design-critic, from screenshots + DESIGN.md + docs/patterns + docs/quality/UI.md)
 - D1. **Hierarchy:** each screen has one clear primary action and one clear heading. The eye lands where the task starts.
@@ -21,7 +22,8 @@ Every item is pass or fail, never a score out of 10. **Tier 1** is deterministic
 - D9. **Copy:** specific labels ("Save changes", not "Submit"), the same name for an action through the whole flow, sentence case, no filler, and errors that say how to fix the problem (`docs/quality/COPY.md`).
 - D10. **Not generic:** none of the anti-patterns in `DESIGN.md` → Never or `docs/quality/UI.md` → Generic tells. The screen looks like this product, not like a template.
 - D11. **Accessibility seen in the screenshots:** focus states visible, status not shown by colour alone, icon-only buttons have a name (checked in code), and contrast that looks low is flagged for measurement.
-{{FILL: project-specific design items, e.g. "D12. Listing photos are the largest element on browse screens."}}
+- D12. **Usable:** the screen passes the ten questions in `docs/quality/FEEDBACK.md` §6. Name the question that fails.
+{{FILL: project-specific design items, e.g. "D13. Listing photos are the largest element on browse screens."}}
 
 ## Tier 2b: code (code-critic, from the diff + specs + CLAUDE.md + .claude/rules)
 - C1. **Spec match:** the change does what the spec or delta spec says, and nothing it doesn't. Acceptance scenarios have tests.

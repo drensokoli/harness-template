@@ -39,7 +39,32 @@ export function Good({ href }: { href: string }) {
   );
 }
 C
-  out="$(cd "$W" && npx eslint apps -f json 2>/dev/null)"
+  # Feedback rules: the shapes Zanora shipped (silent uploads) and the ones that are fine.
+  mkdir -p "$W/apps/mobile/src/lib"
+  cat > "$W/apps/mobile/src/Silent.tsx" <<'C'
+export async function Silent({ file, api }: any) {
+  await uploadPhoto("sq", file, "chat_photo", () => {});
+  await uploadPhoto("sq", file, "chat_photo", () => undefined);
+  await api.upload(file, { onProgress: () => {} });
+  await file.createUploadTask("https://x").uploadAsync();
+  return <button onClick={() => api.save()}>Ruaj</button>;
+}
+C
+  cat > "$W/apps/mobile/src/Shown.tsx" <<'C'
+export async function Shown({ file, api, setProgress }: any) {
+  await uploadPhoto("sq", file, "chat_photo", (p: number) => setProgress(p));
+  await api.upload(file, { onProgress: setProgress });
+  return <Button pending={api.pending} onPress={() => {}}>Ruaj</Button>;
+}
+C
+  cat > "$W/apps/mobile/src/lib/upload.ts" <<'C'
+export const send = (file: any, onProgress: any) => file.createUploadTask("https://x", { onProgress }).uploadAsync();
+C
+  fb="$(cd "$W" && npx eslint apps/mobile -f json 2>/dev/null | node -e 'const r=JSON.parse(require("fs").readFileSync(0,"utf8"));for(const f of r)console.log(require("path").basename(f.filePath)+":"+f.messages.map(m=>m.line).join(","))')"
+  contains "feedback lint flags every silent upload and the raw button" "$fb" "Silent.tsx:2,3,4,5,5,6"
+  check "feedback lint passes uploads that show progress" grep -qx "Shown.tsx:" <<<"$fb"
+  check "the shared upload module may talk to storage" grep -qx "upload.ts:" <<<"$fb"
+  out="$(cd "$W" && npx eslint apps/web -f json 2>/dev/null)"
   bad="$(printf '%s' "$out" | node -e 'const r=JSON.parse(require("fs").readFileSync(0,"utf8"));for(const f of r)console.log(require("path").basename(f.filePath)+":"+f.messages.length)')"
   contains "design lint flags the bad component" "$bad" "Bad.tsx:"
   n="$(printf '%s' "$bad" | grep Bad.tsx | cut -d: -f2)"

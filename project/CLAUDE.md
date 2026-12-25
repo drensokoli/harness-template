@@ -22,7 +22,7 @@
   - `HUMAN_TODO.md`: actions for the owner
   - `specs/DECISIONS.md`: choices you made
 - **Gate before every commit:** `.harness/gate.sh fast > /dev/null 2>&1; tail -20 .harness/gate.log` must end in `GATE OK`. Milestones and changes end with `gate.sh full` plus the `design-critic` and `code-critic` subagents (`RUBRIC.md`).
-- **UI work:** read `DESIGN.md`, `docs/quality/UI.md` and the pattern you are using first. After the change, run `.harness/bin/harness shots --scope task --routes <screens>` and **look at the PNGs** before saying it is done.
+- **UI work:** read `DESIGN.md`, `docs/quality/UI.md`, `docs/quality/FEEDBACK.md` and the pattern you are using first. After the change, run `.harness/bin/harness shots --scope task --routes <screens>` and **look at the PNGs** before saying it is done.
 
 ## Stack
 {{FILL: from the preset: languages, frameworks, hosting, database, the folder layout in a short code block}}

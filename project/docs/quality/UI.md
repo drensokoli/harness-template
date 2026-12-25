@@ -6,6 +6,8 @@ Each rule says how it is checked: **lint** (a rule in the linter config), **test
 
 Sources, distilled and adapted: Vercel's Web Interface Guidelines (MIT; the live version is the `web-design-guidelines` skill), Anthropic's frontend-design guidance and Impeccable (Apache-2.0; the `impeccable` skill and `npx impeccable detect`). When unsure, run `/impeccable critique <area>` or the guidelines skill on the files.
 
+**Apple's approach is the default for how things feel** (Emil Kowalski's `apple-design` skill, MIT): pressed states on touch-down, motion that can be interrupted, things leaving the way they came, size-specific type, few and clear choices. Load it before building or changing a screen. It is written for the web: on the phone app follow Apple's HIG and, if installed, Expo's own skills (`expo-native-ui`). Where sources disagree, this order wins: `DESIGN.md`, `FEEDBACK.md`, this file, then the skill. So its glass effect is only for bars and sheets that float over content, never for cards or decoration, and its sizes and colours never replace our tokens.
+
 ## 1. Look checklist (read every screenshot against this before committing UI work)
 1. Where does the eye land first? It should be the heading or the main action. Only one thing shouts.
 2. Squint: do the groups read as groups? Related things are closer than unrelated things.
@@ -60,7 +62,7 @@ Checked by: critic; `npx impeccable detect` (ratchet `design_antipatterns`).
 - MUST give every screen: an **empty** state that offers the next step, a **loading** state whose skeleton matches the final layout (no jump on load), an **error** state that says what happened and how to fix it, and the **sparse** (1 item), **dense** (many items) and **long text** cases. (shots, critic)
 - MUST keep child radii ≤ the parent's and concentric with it. (critic)
 - Buttons: one primary per view; a loading button keeps its label and shows progress; a destructive action asks for confirmation in-page or offers Undo; never `window.confirm` or `alert`. (critic, test)
-- Spinners: show only after ~150–300 ms, and stay visible ≥ ~300 ms once shown, so nothing flickers. (critic)
+- Waiting, uploading and failing: `docs/quality/FEEDBACK.md`. Nothing works in silence. (lint, test)
 - Toasts: for results, announced politely to screen readers, with the same verb as the button ("Publish" → "Published"). (test, critic)
 - Optimistic updates where the server almost always agrees, with rollback or Undo on failure. (code-critic)
 
